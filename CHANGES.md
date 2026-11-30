@@ -7,7 +7,7 @@ Fixed:
 - Dragged window sizes went back to the default (upright Call Activity snapped back narrow).
 
 Changed:
-- Decoder updated to JS8Core f28d30c.
+- Decoder updated to js8core-plus f28d30c.
 
 ## 1.1.0 (2026-11-25)
 
