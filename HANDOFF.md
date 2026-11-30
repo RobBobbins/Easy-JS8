@@ -2,6 +2,26 @@
 
 ## Next session starts here (2026-11-05): audit B sections 1-12 are fixed
 
+**State 16:05, 2026-11-29: dragged window sizes kept (Rob; uncommitted)**
+- Rob, tablet upright: he widened the Call Activity and it went back narrow. `applyPanels()` (Js8MainFragment) put back a
+  width it kept from the first time the screen opened (the 130 dp default) at every onResume and every View change.
+  Now it reads the saved width each time: `Js8LineDividers.uprightCallWidthPx` (saved, else 130 dp as in
+  fragment_js8_main.xml). The field `uprightCallWidth` is gone.
+- Found by the test, same file: upright lines saved and moved from the laid-out size, which lags a drag's last moves
+  (a size came back 4 px off). Now from the size last set (`wNow` / `hNow`).
+- Found on the tablet: a slow drag barely moved an upright line (16 px moved it 2): each move under half a pixel was
+  rounded away. Js8LineHandle now passes whole pixels and keeps the rest for the next move (all lines; Pages and PC
+  were not affected but get the same steps).
+- Test `build-env/test/lib/slidekeep.py` (W269-W274): every line on every screen dragged, then Settings and back, Home
+  and back, app restarted. Passed on S22-Fresh; tablet upright and sideways PC passed. On a release build (no run-as)
+  it drags each line 40 px right / down and back. `restoreup.py` there holds the tablet's sizes of 2026-11-29 (px).
+- Tablet SM-X210 has a release build signed with Rob's key (installed 15:55; a debug build can't go over it without
+  wiping its settings). Built with `./gradlew assembleDebug assembleRelease` in the build container; that build
+  replaced `android/app/build/outputs/apk/release/EasyJS8-1.1.0.apk` (2026-11-27 17:11) with app-release.apk.
+  The tablet's earlier 1.1.0 (build 10, Rob's key) copied off it to
+  `E:\new-w3bguru-websites\easy-js8-output\Easy-JS8-1.1.0-build10-from-tablet.apk`.
+- S22 Ultra: not installed, no wireless debugging port open.
+
 **State 20:05, 2026-11-26: drag bars invisible everywhere, to try (Rob; uncommitted)**
 - Js8LineHandle (Js8LineDividers.kt): `SHOW_BAR = false`, so onDraw draws nothing. The 24 dp touch strips are
   unchanged, so every line still drags. `SHOW_BAR = true` puts every grey bar back.

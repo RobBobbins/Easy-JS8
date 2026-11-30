@@ -939,7 +939,6 @@ class Js8MainFragment : Fragment() {
     }
 
     private var typeaheadFrames: Int? = null
-    private var uprightCallWidth: Int? = null
 
     private fun typeaheadOpen(t: Js8ActivityViewModel.TypedTx) = t.onAir && !t.auto && t.framesStarted > 0 && !t.onLastFrame
 
@@ -973,11 +972,11 @@ class Js8MainFragment : Fragment() {
                 val i = row.indexOfChild(line)
                 line.visibility = if (row.getChildAt(i - 1).visibility == View.VISIBLE && row.getChildAt(i + 1).visibility == View.VISIBLE) View.VISIBLE else View.GONE
             }
-            // Upright: Call Activity has its own width; alone it takes the row
+            // Upright: Call Activity has its own width (the dragged one, else the layout's); alone it takes the row.
+            // Read from the settings each time: a width kept here put the old one back over a drag (Rob, 2026-11-29)
             val alone = row.findViewById<View>(R.id.js8_call_activity)
             (alone.layoutParams as? android.widget.LinearLayout.LayoutParams)?.takeIf { row.findViewById<View?>(R.id.js8_message_window) == null }?.let { lp ->
-                if (uprightCallWidth == null) uprightCallWidth = lp.width
-                lp.width = if (band) uprightCallWidth ?: lp.width else 0
+                lp.width = if (band) Js8LineDividers.uprightCallWidthPx(p, resources.displayMetrics.density) else 0
                 lp.weight = if (band) 0f else 1f
                 alone.layoutParams = lp
             }

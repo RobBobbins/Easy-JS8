@@ -44,7 +44,9 @@ class Js8LineHandle(context: Context, private val sideways: Boolean, private val
                     last = pos
                     parent?.requestDisallowInterceptTouchEvent(true) // no page scroll / swipe meanwhile
                 }
-                MotionEvent.ACTION_MOVE -> { onMove(pos - last); last = pos }
+                // Whole pixels only, the rest kept for the next move: the upright sizes are whole pixels, and a slow
+                // finger's moves under half a pixel each were rounded away (Rob, 2026-11-29: 16 px moved the line 2)
+                MotionEvent.ACTION_MOVE -> (pos - last).toInt().takeIf { it != 0 }?.let { onMove(it.toFloat()); last += it }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> onEnd()
             }
             true
@@ -104,6 +106,11 @@ object Js8LineDividers {
     /** Settings > View > Reset Window Sizes: upright and Swipe back to the layout's sizes. */
     fun reset(prefs: SharedPreferences) = prefs.edit().apply { KEYS.forEach { remove(it) } }.apply()
 
+    /** Upright Call Activity width: 130 dp as in fragment_js8_main.xml until its line is dragged. */
+    private const val UP_CALL_DEFAULT_DP = 130f
+    fun uprightCallWidthPx(prefs: SharedPreferences, density: Float) =
+        ((prefs.getFloat(UP_CALL, -1f).takeIf { it > 0 } ?: UP_CALL_DEFAULT_DP) * density).roundToInt()
+
     /** Upright page (fragment_js8_main): four lines. */
     fun setUpUpright(root: View, prefs: SharedPreferences) {
         setUpUprightInbox(root, prefs)
@@ -126,25 +133,25 @@ object Js8LineDividers {
 
         // Band | Call: sideways, Call Activity's width (its left edge follows the finger)
         insertBetween(lists, band, call, sideways = true) { dx ->
-            val w = (call.width - dx).coerceIn(px(70f), lists.width - px(100f))
+            val w = (wNow(call) - dx).coerceIn(px(70f), lists.width - px(100f))
             setWidth(call, w.roundToInt())
-        }.onEnd = { prefs.edit().putFloat(UP_CALL, call.width / d).apply() }
+        }.onEnd = { prefs.edit().putFloat(UP_CALL, wNow(call) / d).apply() }
         // Under the lists: their height
         insertBetween(page, lists, text, sideways = false) { dy ->
-            setHeight(lists, (lists.height + dy).coerceIn(px(80f), px(1200f)).roundToInt())
-        }.onEnd = { prefs.edit().putFloat(UP_LISTS, lists.height / d).apply() }
+            setHeight(lists, (hNow(lists) + dy).coerceIn(px(80f), px(1200f)).roundToInt())
+        }.onEnd = { prefs.edit().putFloat(UP_LISTS, hNow(lists) / d).apply() }
         // Under the Message Window: its height
         insertBetween(page, text, typing, sideways = false) { dy ->
-            setHeight(text, (text.height + dy).coerceIn(px(40f), px(1200f)).roundToInt())
-        }.onEnd = { prefs.edit().putFloat(UP_TEXT, text.height / d).apply() }
+            setHeight(text, (hNow(text) + dy).coerceIn(px(40f), px(1200f)).roundToInt())
+        }.onEnd = { prefs.edit().putFloat(UP_TEXT, hNow(text) / d).apply() }
         // Above the waterfall: its top edge follows the finger, the page scrolls so its bottom stays put
         val above = page.getChildAt(page.indexOfChild(wf) - 1)
         insertBetween(page, above, wf, sideways = false) { dy ->
-            val h = (wf.height - dy).coerceIn(px(80f), px(1200f)).roundToInt()
-            val change = h - wf.height
+            val h = (hNow(wf) - dy).coerceIn(px(80f), px(1200f)).roundToInt()
+            val change = h - hNow(wf)
             setHeight(wf, h)
             scroll.scrollBy(0, change)
-        }.onEnd = { prefs.edit().putFloat(UP_WF, wf.height / d).apply() }
+        }.onEnd = { prefs.edit().putFloat(UP_WF, hNow(wf) / d).apply() }
     }
 
     /**
@@ -167,8 +174,8 @@ object Js8LineDividers {
         listOf(Triple(list, message, UP_INBOX_LIST), Triple(message, reply, UP_INBOX_MESSAGE),
             Triple(reply, end, UP_INBOX_REPLY)).forEach { (above, below, key) ->
             insertBetween(col, above, below, sideways = false) { dy ->
-                setHeight(above, (above.height + dy).coerceIn(px(40f), px(1200f)).roundToInt())
-            }.onEnd = { prefs.edit().putFloat(key, above.height / d).apply() }
+                setHeight(above, (hNow(above) + dy).coerceIn(px(40f), px(1200f)).roundToInt())
+            }.onEnd = { prefs.edit().putFloat(key, hNow(above) / d).apply() }
         }
     }
 
@@ -265,6 +272,10 @@ object Js8LineDividers {
         return cur
     }
 
+    /** A window's size as last set, not as last laid out: a drag's last moves and its end can come before the
+     *  next layout, and the laid-out size then lags the finger (Rob, 2026-11-29: a size came back 4 px off). */
+    private fun wNow(v: View) = v.layoutParams.width.takeIf { it > 0 } ?: v.width
+    private fun hNow(v: View) = v.layoutParams.height.takeIf { it > 0 } ?: v.height
     private fun setWidth(v: View, w: Int) { v.layoutParams = v.layoutParams.apply { width = w } }
     private fun setHeight(v: View, h: Int) { v.layoutParams = v.layoutParams.apply { height = h } }
     private fun weight(v: View) = (v.layoutParams as LinearLayout.LayoutParams).weight
