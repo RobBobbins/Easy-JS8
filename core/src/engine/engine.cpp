@@ -1400,7 +1400,7 @@ public:
         hints_.fill(task, std::chrono::steady_clock::now());
         std::size_t decode_count = legacy_decode(task, [this, &task](events::Variant const& ev) {
           if (auto const* d = std::get_if<events::Decoded>(&ev)) {
-            hints_.note(*d, std::chrono::steady_clock::now());
+            hints_.note(*d, std::chrono::steady_clock::now(), task.drift_ms_at_capture);
             auto out = *d;
             out.drift_ms = compute_drift_estimate(task, out);
             out.capture_drift_ms = task.drift_ms_at_capture;

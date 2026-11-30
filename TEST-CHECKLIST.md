@@ -557,7 +557,8 @@ These rows and W19-W33 ran through the network rigctl choice, which was removed 
 | W274 | A slow drag (20 px over 1.5 s) moves the upright Call Activity line at least 16 px | Pass | old build: 16 px slowly moved it 2 px | slidekeep.py on S22-Fresh: 489 to 508 px. |
 | W275 | Settings > Frequency pick (40m) is sent to the rig and stays (rig and app at 7.078 after 5 s of 1 s polling) | Pass | | freqrig.py on S22-Fresh, Hamlib NET rigctl to fakes.py: F 7078000.000000. Tablet SM-X210 + IC-7300: 14.078 set, read back, then 7.078 again. |
 | W276 | A frequency changed on the rig is followed and not sent back | Pass | | freqrig.py: rig to 10.136, app last_frequency 10136000, no F from the app |
-| W277 | Rig None: a Settings > Frequency pick is stored, no error box, nothing sent | Pass | | freqrig.py |
+| W277 | Rig None: a Settings > Frequency pick is stored, no error box, nothing sent | Pass | | freqrig.py; passed again on 1.1.1 (f28d30c) |
+| W278 | Decoder JS8Core f28d30c (1.1.1): made-up JS8 Normal signals, 24 a level; -12/-15/-18/-20 dB 24 of 24, -21 dB 5, -22 dB 3; 0 wrong; strong check passed | Pass | e515ba6 the same run: -20 23, -21 7, -22 3; 149b046: -20 21, -21 4, -22 3 | decchk.py f28d30c on S22-Fresh. Longest decode 7.6 s, average 3.2 s at -21 dB (149b046: 2.7 s longest) |
 | W47 | Cumulative spectrum: the same audio (1000 Hz tone + noise) read at the same second of the minute in the app and in JS8Call on the PC | Pass | Pass | cumchk.py, tone / noise dB at second 28.5: app 49.7 / 19.0, JS8Call 48.1 / 16.4; at 43.5: app 50.4 / 19.7, JS8Call 48.1 / 16.4. App 1.6-2.3 dB higher on the tone, 2.6-3.3 on the noise; Rob: that difference doesn't matter, the function does. Fixed first (2026-11-04): the count Cumulative is divided by now follows JS8Call's dataSink m_ihsym (not reset each cycle), and the line is reduced like CPlotter's RDP (2 px). Before: JS8Call moved 6 dB between runs, the app never did |
 
 ## H. Main window

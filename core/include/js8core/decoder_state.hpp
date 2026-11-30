@@ -47,10 +47,23 @@ struct DecodeState {
   // pack_callsign). A weak signal that fails every normal pass is tried again
   // as a directed frame to hint_own_call, from a hint_heard_calls station to
   // hint_own_call, or from a hint_heard_calls station. 0 / empty turns the
-  // matching hints off.
+  // matching hints off. Bit 28 (kHintPortable) marks a "/P" callsign.
   std::uint32_t hint_own_call = 0;
   std::vector<std::uint32_t> hint_heard_calls;
+  // Expected time offset (seconds, as the decoder reports it) of each
+  // hint_heard_calls station in this capture: its last time with the clock
+  // correction change since then applied. NaN, or no entry, when not known.
+  std::vector<float> hint_heard_dt;
+  // Heard stations with a stroked callsign other than "/P" (such as
+  // N3VDY/QRP), as the 50-bit text their heartbeat, CQ or identity frame
+  // carried (protocol::varicode::pack_alphanumeric50), and the expected
+  // time offset of each (as hint_heard_dt). A weak signal that fails every
+  // normal pass is tried again as such a frame with exactly that text.
+  std::vector<std::uint64_t> hint_heard_texts;
+  std::vector<float> hint_heard_text_dt;
 };
+
+constexpr std::uint32_t kHintPortable = 1u << 28;
 
 struct SpectrumState {
   float savg[kJs8NsMax]{};
