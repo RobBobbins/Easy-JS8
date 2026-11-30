@@ -2,7 +2,18 @@
 
 ## Next session starts here (2026-11-05): audit B sections 1-12 are fixed
 
-**State 15:45, 2026-11-30: a frequency picked in the app now tunes the radio (Rob; uncommitted)**
+**State 16:25, 2026-11-30: Easy JS8 1.1.1 (build 12) (Rob)**
+- 1.1.1 = dragged window sizes kept (d0ec2ad6), frequency fix (0f074a3c), decoder JS8Core f28d30c. The Nov 25-27
+  commits are in the 1.1.0 release (tag 1.1.0 = 440c6d42) but the CHANGES.md 1.1.0 entry doesn't list them (Rob
+  not asked yet whether to add them).
+- Decoder from `E:\new-w3bguru-websites\js8core-new` (fork/main f28d30c): `legacy_decoder.cpp` (CRLF, copied
+  with cp: `git show` gives LF), `callsign_hints.hpp` (LF in this repo), `decoder_state.hpp` (JS8Core's
+  149b046..f28d30c diff applied; this repo's own lines kept), `engine.cpp` hints_.note gets
+  task.drift_ms_at_capture (CRLF; sed -i turns it LF, edit bytes instead).
+- decchk.py f28d30c (W278): see TEST-CHECKLIST. Decode time on S22-Fresh up to 7.6 s (was 2.7 s at 149b046).
+- No GitHub release and no Play bundle made (Rob didn't ask).
+
+**State 15:45, 2026-11-30: a frequency picked in the app now changes the radio's frequency (Rob; committed 0f074a3c)**
 - Rob, tablet + IC-7300: Settings > Frequency changed nothing. The app saved `last_frequency` but nothing sent it to
   the rig (only the band-hop schedule and the API did); the next rig read (1 s) put the radio's frequency back.
   Never worked in Easy JS8: O02 / W21 "frequency set" went through the API, QSY tests only checked the lists.

@@ -1,5 +1,14 @@
 # Easy JS8 changes
 
+## 1.1.1 (2026-11-30)
+
+Fixed:
+- Changing the frequency in the app did not change the radio's frequency.
+- Dragged window sizes went back to the default (upright Call Activity snapped back narrow).
+
+Changed:
+- Decoder updated to JS8Core f28d30c.
+
 ## 1.1.0 (2026-11-25)
 
 New:
