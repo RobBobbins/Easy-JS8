@@ -2560,7 +2560,7 @@ class Js8MainFragment : Fragment() {
     /**
      * Waterfall Controls > QSY (UI_Constructor::qsy): the dial moves by offset - center, so the
      * signal at the offset is heard at center, and the offset becomes center. The dial goes to
-     * Settings > Frequency (last_frequency), which retunes the radio when rig control is on.
+     * Settings > Frequency (last_frequency); the engine service sends it to the radio when rig control is connected.
      */
     private fun qsy(center: Int) {
         if (!offsetChangeAllowed()) return

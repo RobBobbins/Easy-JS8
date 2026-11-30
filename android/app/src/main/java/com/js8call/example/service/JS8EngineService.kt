@@ -352,7 +352,11 @@ class JS8EngineService : Service() {
         }
         if (key in APRS_PREFS) updateAprsState()
         if (key == "last_frequency") {
+            // PC setRig: a dial picked in the app (Settings > Frequency, Set Frequency..., QSY) tunes the radio.
+            // A value the rig just reported (onRigRead) already equals currentDialHz, so it is not sent back.
+            val before = currentDialHz
             updateDialFromPrefs()
+            if (currentDialHz > 0L && currentDialHz != before && isRigControlConnected()) setFrequency(currentDialHz)
             dialChanged()
         }
         if (key in DECODE_RANGE_PREFS) applyDecodeRange()

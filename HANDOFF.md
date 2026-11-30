@@ -2,6 +2,18 @@
 
 ## Next session starts here (2026-11-05): audit B sections 1-12 are fixed
 
+**State 15:45, 2026-11-30: a frequency picked in the app now tunes the radio (Rob; uncommitted)**
+- Rob, tablet + IC-7300: Settings > Frequency changed nothing. The app saved `last_frequency` but nothing sent it to
+  the rig (only the band-hop schedule and the API did); the next rig read (1 s) put the radio's frequency back.
+  Never worked in Easy JS8: O02 / W21 "frequency set" went through the API, QSY tests only checked the lists.
+- Fix: JS8EngineService preference listener: a `last_frequency` that differs from `currentDialHz` goes to the rig
+  (`setFrequency`) when rig control is connected. A value from a rig read already equals `currentDialHz`, so it is
+  not sent back. Covers Settings > Frequency, menu bar Set Frequency..., QSY. Not connected / Rig None: stored only,
+  no error box. A frequency set through the API is sent twice (its own intent too). Comment at Js8MainFragment qsy fixed.
+- Test `build-env/test/lib/freqrig.py` (W275-W277) passed on S22-Fresh (fakes.py on 4599, Hamlib model 2).
+- Tablet SM-X210: release build installed 15:39 (1.1.0 build 11, Rob's key); Settings > Frequency 20m tuned the
+  IC-7300 to 14.078 (read back), then 40m 7.078 again. S22 Ultra: not installed, no wireless debugging found.
+
 **State 16:05, 2026-11-29: dragged window sizes kept (Rob; uncommitted)**
 - Rob, tablet upright: he widened the Call Activity and it went back narrow. `applyPanels()` (Js8MainFragment) put back a
   width it kept from the first time the screen opened (the 130 dp default) at every onResume and every View change.
