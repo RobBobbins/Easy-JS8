@@ -11,7 +11,17 @@
   149b046..f28d30c diff applied; this repo's own lines kept), `engine.cpp` hints_.note gets
   task.drift_ms_at_capture (CRLF; sed -i turns it LF, edit bytes instead).
 - decchk.py f28d30c (W278): see TEST-CHECKLIST. Decode time on S22-Fresh up to 7.6 s (was 2.7 s at 149b046).
-- No GitHub release and no Play bundle made (Rob didn't ask).
+- Released 2026-11-30 16:40 (Rob): tag 1.1.1 = 59281c0d pushed to fork; GitHub release "Easy JS8 1.1.1" (Latest) with
+  EasyJS8-1.1.1.apk (Rob's key) and version.txt "1.1.1" (1.1.0 had no version.txt, so 1.1.0 copies never saw an
+  update). Play bundle `E:\new-w3bguru-websites\easy-js8-output\Easy-JS8-1.1.1.aab` (versionCode 12, Rob's key):
+  Rob uploads it in Play Console. Copy of the APK beside it.
+- Pushed 0f074a3c, 3a3dbc1f, 59281c0d to fork/easy-js8. Tablet SM-X210: 1.1.1 release installed 16:22, starts, RX
+  on, 20m; 100 s of RX: 1 decode, longest decode call 0.7 s (too little traffic to measure the busy case).
+- Tablet test at 15:40 (1.1.0 + frequency fix) transmitted on the radio: HB and AUTO were on, so while I had it on
+  14.078 (20:40:33-20:41:47 UTC) it sent @HB HEARTBEAT (20:41:15) and a reply to WD4KAV (20:41:45), and my 40m pick
+  at 20:41:47 went to the IC-7300 2 s into that transmission. At 20:42:17 the dial was 14.078 again; cause not
+  known (logcat cleared at the 16:22 install). Before any frequency change on a real radio: HB and AUTO off, no
+  transmission under way.
 
 **State 15:45, 2026-11-30: a frequency picked in the app now changes the radio's frequency (Rob; committed 0f074a3c)**
 - Rob, tablet + IC-7300: Settings > Frequency changed nothing. The app saved `last_frequency` but nothing sent it to
